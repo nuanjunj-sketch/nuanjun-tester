@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HSS MyFuture | ค้นหาตัวตน ค้นพบเส้นทางอนาคต (โรงเรียนห้องสอนศึกษาฯ)</title>
+    <meta name="description" content="แบบสำรวจความสนใจ จุดแข็ง และแนวทางการศึกษาต่อสำหรับนักเรียนมัธยมศึกษา - โรงเรียนห้องสอนศึกษา ในพระอุปถัมภ์ฯ">
+    
+    <!-- Preload Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js for Radar Chart -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Tailwind Configuration (Hongsorn Suksa Theme: Green & Yellow) -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            DEFAULT: '#1b4d3e', // Dark Green
+                            light: '#2d7a62',
+                            dark: '#0f2b23'
+                        },
+                        secondary: {
+                            DEFAULT: '#ffb81c', // Yellow/Gold
+                            light: '#ffd670',
+                            dark: '#c78f00'
+                        },
+                        background: '#f4f9f5', // Very light green background
+                        surface: '#ffffff',
+                    },
+                    fontFamily: {
+                        sans: ['Prompt', 'sans-serif'],
+                        serif: ['Sarabun', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { background-color: theme('colors.background'); }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(27, 77, 62, 0.1);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+        }
+        .radio-custom input:checked + div {
+            background-color: theme('colors.primary.DEFAULT');
+            color: white;
+            border-color: theme('colors.primary.DEFAULT');
+            transform: scale(1.05);
+        }
+        .radio-custom div {
+            transition: all 0.2s ease-in-out;
+        }
+        .progress-bar-fill {
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        /* Loading Spinner */
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid theme('colors.secondary.DEFAULT');
+            border-right: 4px solid theme('colors.primary.DEFAULT');
+            border-bottom: 4px solid theme('colors.secondary.DEFAULT');
+            border-left: 4px solid theme('colors.primary.DEFAULT');
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1.5s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="text-gray-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-primary text-white shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4 flex flex-col md:flex-row items-center justify-between">
+            <div class="flex items-center space-x-4">
+                <div class="w-12 h-12 bg-white rounded-full flex items-center justify-center text-primary font-bold text-xl shadow-inner">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl md:text-2xl font-bold text-secondary">HSS MyFuture</h1>
+                    <p class="text-xs md:text-sm text-gray-200">ระบบประเมินตัวตนเป้าหมายและการเรียนต่อเฉพาะท้องถิ่น</p>
+                </div>
+            </div>
+            <div class="mt-4 md:mt-0 text-center md:text-right">
+                <p class="text-sm font-semibold">โรงเรียนห้องสอนศึกษา ในพระอุปถัมภ์ฯ</p>
+                <p class="text-xs text-secondary-light">Mae Hong Son, Thailand</p>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow container mx-auto px-4 py-8 max-w-5xl">
+        
+        <!-- Welcome Section -->
+        <section id="welcome-section" class="glass-panel rounded-2xl p-8 mb-8 text-center animate-fade-in">
+            <h2 class="text-3xl font-bold text-primary mb-4">ค้นพบศักยภาพ และเส้นทางอนาคตของคุณ</h2>
+            <p class="text-gray-600 mb-6 max-w-2xl mx-auto">
+                แบบประเมินนี้ใช้หลักการทางจิตวิทยาการวัดประเมินผล (Psychometrics) แบบ 6 มิติ เพื่อวิเคราะห์จุดแข็ง ความสนใจ และจับคู่คณะที่เหมาะสม พร้อมแนะนำมหาวิทยาลัยในเขตภาคเหนือที่ตอบโจทย์นักเรียนห้องสอนศึกษา
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8 mb-8">
+                <div class="bg-green-50 p-6 rounded-xl border border-green-100">
+                    <i class="fa-solid fa-brain text-4xl text-primary mb-4"></i>
+                    <h3 class="font-bold text-lg">1. ทำแบบทดสอบ</h3>
+                    <p class="text-sm text-gray-500">ตอบคำถาม 24 ข้อตามความเป็นจริงที่สุดเพื่อผลลัพธ์ที่แม่นยำ</p>
+                </div>
+                <div class="bg-yellow-50 p-6 rounded-xl border border-yellow-100">
+                    <i class="fa-solid fa-chart-radar text-4xl text-secondary mb-4"></i>
+                    <h3 class="font-bold text-lg">2. วิเคราะห์ตัวตน</h3>
+                    <p class="text-sm text-gray-500">ระบบประมวลผลผ่านโมเดลคณิตศาสตร์ Cosine Similarity และ SD</p>
+                </div>
+                <div class="bg-blue-50 p-6 rounded-xl border border-blue-100">
+                    <i class="fa-solid fa-map-location-dot text-4xl text-blue-600 mb-4"></i>
+                    <h3 class="font-bold text-lg">3. วางแผนเรียนต่อ</h3>
+                    <p class="text-sm text-gray-500">รับคำแนะนำคณะและรายชื่อมหาวิทยาลัยเป้าหมายในภาคเหนือ</p>
+                </div>
+            </div>
+            <button onclick="app.startAssessment()" class="bg-primary hover:bg-primary-light text-white font-bold py-3 px-8 rounded-full shadow-lg transition transform hover:-translate-y-1 text-lg">
+                <i class="fa-solid fa-rocket mr-2"></i> เริ่มทำแบบประเมิน
+            </button>
+        </section>
+
+        <!-- Assessment Section -->
+        <section id="assessment-section" class="hidden relative">
+            <div class="sticky top-20 bg-white z-40 py-4 mb-6 shadow-sm rounded-lg px-6 border border-gray-100">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-sm font-semibold text-primary" id="progress-text">ความคืบหน้า: 0%</span>
+                    <span class="text-sm font-bold text-secondary" id="question-counter">ข้อ 1 / 24</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2.5">
+                    <div id="progress-bar" class="bg-secondary h-2.5 rounded-full progress-bar-fill" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div id="questions-container" class="space-y-6 pb-20">
+                <!-- Questions injected here by JS -->
+            </div>
+
+            <div class="text-center mt-10">
+                <button id="submit-btn" onclick="app.calculateResults()" class="hidden bg-primary hover:bg-primary-light text-white font-bold py-4 px-12 rounded-full shadow-xl transition transform hover:-translate-y-1 text-xl w-full md:w-auto">
+                    <i class="fa-solid fa-calculator mr-2"></i> ประมวลผลลัพธ์
+                </button>
+            </div>
+        </section>
+
+        <!-- Loading Section -->
+        <section id="loading-section" class="hidden flex flex-col items-center justify-center py-20">
+            <div class="loader mb-6"></div>
+            <h3 class="text-xl font-bold text-primary mb-2">กำลังวิเคราะห์ข้อมูลประมวลผล...</h3>
+            <p class="text-gray-500">ใช้หลักการ Cosine Similarity & Standard Deviation</p>
+        </section>
+
+        <!-- Results Section -->
+        <section id="results-section" class="hidden space-y-8">
+            
+            <div class="text-center mb-8">
+                <h2 class="text-4xl font-bold text-primary mb-2">รายงานผลการวิเคราะห์ศักยภาพ</h2>
+                <p class="text-gray-600">วิเคราะห์ข้อมูลอิงตามทฤษฎีพหุปัญญาและความสนใจ 6 ด้าน</p>
+            </div>
+
+            <!-- Profile Overview & Chart -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Chart -->
+                <div class="glass-panel p-6 rounded-2xl flex flex-col items-center justify-center">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4 border-b-2 border-secondary inline-block pb-1">เรดาร์ชาร์ตบุคลิกภาพ (RIASEC Profile)</h3>
+                    <div class="w-full max-w-md relative">
+                        <canvas id="profileRadarChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Stats & SD Logic -->
+                <div class="glass-panel p-6 rounded-2xl flex flex-col justify-center">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4 border-b-2 border-secondary inline-block pb-1">การวิเคราะห์เชิงลึก (Psychometric Data)</h3>
+                    
+                    <div class="mb-6">
+                        <div class="flex justify-between items-end mb-2">
+                            <span class="font-semibold text-gray-700">คะแนนสูงสุด (Dominant Trait):</span>
+                            <span id="res-dominant" class="text-primary font-bold text-lg"></span>
+                        </div>
+                        <div class="flex justify-between items-end">
+                            <span class="font-semibold text-gray-700">รูปแบบความสนใจ (Holland Code):</span>
+                            <span id="res-holland" class="text-secondary-dark font-bold text-xl tracking-widest"></span>
+                        </div>
+                    </div>
+
+                    <div class="bg-blue-50 p-4 rounded-xl border border-blue-100 relative overflow-hidden">
+                        <div class="absolute top-0 right-0 p-2 opacity-10"><i class="fa-solid fa-square-root-variable text-6xl"></i></div>
+                        <h4 class="font-bold text-blue-800 mb-2 text-sm"><i class="fa-solid fa-chart-line mr-2"></i>ดัชนีความชัดเจนของเป้าหมาย (Standard Deviation)</h4>
+                        <div class="flex items-center">
+                            <div class="text-3xl font-black text-blue-600 mr-3" id="res-sd-value">0.00</div>
+                            <div class="text-sm text-blue-700 leading-tight" id="res-sd-interpretation">
+                                <!-- JS Injected -->
+                            </div>
+                        </div>
+                        <p class="text-xs text-blue-500 mt-2">* SD สูงบ่งบอกถึงความสนใจที่ชัดเจนและมุ่งเน้น (Differentiated Profile)</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recommended Clusters (Cosine Similarity Logic) -->
+            <div class="glass-panel p-8 rounded-2xl">
+                <div class="flex items-center mb-6">
+                    <i class="fa-solid fa-bullseye text-3xl text-secondary mr-3"></i>
+                    <h3 class="text-2xl font-bold text-primary">กลุ่มคณะที่เหมาะสม (Cosine Similarity Match)</h3>
+                </div>
+                <p class="text-gray-600 mb-6">เปรียบเทียบความคล้ายคลึงระหว่างเวกเตอร์ความสนใจของคุณ กับฐานข้อมูลกลุ่มคณะเรียน</p>
+                
+                <div id="faculty-recommendations" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Cards injected by JS -->
+                </div>
+            </div>
+
+            <!-- University Roadmap (Local Emphasis) -->
+            <div class="glass-panel p-8 rounded-2xl border-t-4 border-primary">
+                <div class="flex items-center justify-between mb-6">
+                    <div class="flex items-center">
+                        <i class="fa-solid fa-map text-3xl text-primary mr-3"></i>
+                        <h3 class="text-2xl font-bold text-gray-800">Roadmap มหาวิทยาลัยเป้าหมาย</h3>
+                    </div>
+                    <span class="bg-secondary text-primary-dark text-xs font-bold px-3 py-1 rounded-full">Northern Thailand Focus</span>
+                </div>
+                <p class="text-gray-600 mb-6">แนะนำสถาบันอุดมศึกษาในพื้นที่ภาคเหนือและใกล้เคียง เพื่อประกอบการตัดสินใจสำหรับนักเรียนห้องสอนศึกษา</p>
+
+                <div class="overflow-x-auto">
+                    <table class="min-w-full bg-white rounded-lg overflow-hidden shadow-sm">
+                        <thead class="bg-primary-light text-white">
+                            <tr>
+                                <th class="py-3 px-4 text-left font-semibold text-sm">สถาบัน (Institution)</th>
+                                <th class="py-3 px-4 text-left font-semibold text-sm">ที่ตั้ง</th>
+                                <th class="py-3 px-4 text-left font-semibold text-sm">จุดเด่นที่สอดคล้อง</th>
+                                <th class="py-3 px-4 text-center font-semibold text-sm">สืบค้นข้อมูล</th>
+                            </tr>
+                        </thead>
+                        <tbody id="university-directory" class="divide-y divide-gray-100">
+                            <!-- Rows injected by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="text-center pb-8 mt-8">
+                <button onclick="location.reload()" class="bg-white border-2 border-primary text-primary hover:bg-primary hover:text-white font-bold py-3 px-8 rounded-full transition duration-300">
+                    <i class="fa-solid fa-rotate-right mr-2"></i> ทำแบบประเมินอีกครั้ง
+                </button>
+                <button onclick="window.print()" class="bg-gray-800 hover:bg-gray-700 text-white font-bold py-3 px-8 rounded-full transition duration-300 ml-4">
+                    <i class="fa-solid fa-print mr-2"></i> พิมพ์ผลลัพธ์
+                </button>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-primary-dark text-gray-300 py-8 mt-auto border-t-4 border-secondary">
+        <div class="container mx-auto px-4 text-center">
+            <div class="flex justify-center items-center mb-4 space-x-2">
+                <i class="fa-solid fa-school text-xl text-secondary"></i>
+                <h3 class="font-bold text-lg text-white">โรงเรียนห้องสอนศึกษา ในพระอุปถัมภ์ฯ</h3>
+            </div>
+            <p class="text-sm mb-2">HSS MyFuture - ระบบแนะแนวอัจฉริยะประมวลผลด้วยคณิตศาสตร์</p>
+            <div class="inline-block bg-primary p-4 rounded-lg mt-2 shadow-inner border border-primary-light text-left text-sm">
+                <p><span class="font-semibold text-secondary">ผู้พัฒนา:</span> นางสาวนวลจันทร์ ใจนิยมไพร</p>
+                <p><span class="font-semibold text-secondary">สถาบัน:</span> โรงเรียนห้องสอนศึกษา ในพระอุปถัมภ์ฯ</p>
+                <p><span class="font-semibold text-secondary">เวอร์ชันระบบ:</span> 2.0 (Local Intelligence Mod)</p>
+            </div>
+            <p class="text-xs text-gray-500 mt-6">&copy; 2026 Hongsorn Suksa School. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- System Logic -->
+    <script>
+        // ==========================================
+        // CONSTANTS & DATABASE (Constraint 2)
+        // ==========================================
+        
+        // 6 Domains (RIASEC modified)
+        const DOMAINS = ['R', 'I', 'A', 'S', 'E', 'C'];
+        const DOMAIN_NAMES = {
+            'R': 'สายปฏิบัติการ (Realistic)',
+            'I': 'สายวิชาการ/วิเคราะห์ (Investigative)',
+            'A': 'สายศิลปะ/สร้างสรรค์ (Artistic)',
+            'S': 'สายสังคม/บริการ (Social)',
+            'E': 'สายผู้นำ/ธุรกิจ (Enterprising)',
+            'C': 'สายจัดการ/ระบบ (Conventional)'
+        };
+
+        const QUESTIONS = [
+            { id: 'q1', domain: 'R', text: 'ฉันชอบซ่อมแซมสิ่งของที่เสียด้วยตัวเอง หรือทำงานที่ใช้เครื่องมือ/เครื่องจักร' },
+            { id: 'q2', domain: 'R', text: 'ฉันชอบกิจกรรมกลางแจ้ง เช่น เกษตรกรรม ป่าไม้ หรือกีฬาที่ใช้กำลังกาย' },
+            { id: 'q3', domain: 'R', text: 'ฉันเรียนรู้ได้ดีที่สุดจากการลงมือทำจริง มากกว่าการนั่งฟังทฤษฎีในห้องเรียน' },
+            { id: 'q4', domain: 'R', text: 'ฉันมีความสนใจในด้านเทคโนโลยีฮาร์ดแวร์ ยานยนต์ หรือระบบไฟฟ้า' },
+            
+            { id: 'q5', domain: 'I', text: 'ฉันชอบค้นคว้าหาข้อมูล ทดลองวิทยาศาสตร์ เพื่อหาคำตอบในสิ่งที่สงสัย' },
+            { id: 'q6', domain: 'I', text: 'ฉันสนุกกับการแก้โจทย์คณิตศาสตร์ หรือปริศนาที่ต้องใช้ตรรกะ' },
+            { id: 'q7', domain: 'I', text: 'ฉันชอบอ่านบทความทางวิชาการ สารคดี หรือติดตามความก้าวหน้าทางเทคโนโลยี/การแพทย์' },
+            { id: 'q8', domain: 'I', text: 'ก่อนตัดสินใจ ฉันมักจะวิเคราะห์ข้อดีข้อเสีย และรวบรวมหลักฐานอ้างอิงเสมอ' },
+            
+            { id: 'q9', domain: 'A', text: 'ฉันชอบแสดงออกทางความคิดสร้างสรรค์ เช่น วาดภาพ ถ่ายภาพ หรือออกแบบกราฟิก' },
+            { id: 'q10', domain: 'A', text: 'ฉันชอบงานเขียน สร้างสรรค์เนื้อหา (Content) หรือเล่นดนตรี ร้องเพลง' },
+            { id: 'q11', domain: 'A', text: 'ฉันให้ความสำคัญกับความสวยงาม สุนทรียภาพ และความเป็นอิสระในการทำงาน' },
+            { id: 'q12', domain: 'A', text: 'ฉันไม่ชอบงานที่มีกฎเกณฑ์ตายตัว หรือทำสิ่งเดิมซ้ำๆ ทุกวัน' },
+            
+            { id: 'q13', domain: 'S', text: 'ฉันมีความสุขที่ได้ช่วยเหลือ ให้คำปรึกษา หรือดูแลเอาใจใส่ผู้อื่น' },
+            { id: 'q14', domain: 'S', text: 'ฉันชอบทำงานเป็นทีม และมีมนุษยสัมพันธ์ที่ดี เข้ากับเพื่อนใหม่ได้ง่าย' },
+            { id: 'q15', domain: 'S', text: 'ฉันสนใจอาชีพที่ได้พบปะผู้คน เช่น ครู พยาบาล นักสังคมสงเคราะห์ หรือไกด์' },
+            { id: 'q16', domain: 'S', text: 'ฉันมีความเห็นอกเห็นใจ และรับฟังปัญหาของผู้อื่นด้วยความตั้งใจ' },
+            
+            { id: 'q17', domain: 'E', text: 'ฉันมีความเป็นผู้นำ ชอบจูงใจคน และสามารถโน้มน้าวใจผู้อื่นได้ดี' },
+            { id: 'q18', domain: 'E', text: 'ฉันมีความฝันที่อยากจะเป็นเจ้าของธุรกิจ หรือผู้บริหารระดับสูง' },
+            { id: 'q19', domain: 'E', text: 'ฉันกล้าตัดสินใจ กล้าเสี่ยง กล้าแสดงออก และชอบการแข่งขัน' },
+            { id: 'q20', domain: 'E', text: 'ฉันสนใจข่าวสารด้านเศรษฐกิจ การตลาด และการลงทุน' },
+            
+            { id: 'q21', domain: 'C', text: 'ฉันเป็นคนเจ้าระเบียบ ชอบจัดเก็บเอกสารและข้อมูลต่างๆ ให้เป็นหมวดหมู่' },
+            { id: 'q22', domain: 'C', text: 'ฉันถนัดงานที่ต้องใช้ความละเอียดรอบคอบ เช่น การทำบัญชี การตรวจทานข้อมูล' },
+            { id: 'q23', domain: 'C', text: 'ฉันชอบทำงานที่มีขั้นตอนและเป้าหมายชัดเจน มีคู่มือการปฏิบัติงาน' },
+            { id: 'q24', domain: 'C', text: 'ฉันสามารถทำงานกับตัวเลข โปรแกรมฐานข้อมูล หรือระบบสำนักงานได้เป็นเวลานาน' }
+        ];
+
+        // Ideal Vectors for Faculties (R, I, A, S, E, C)
+        const UPPER_CLUSTERS = [
+            { id: 'eng_tech', name: 'กลุ่มวิศวกรรมและเทคโนโลยี', vector: [5, 4, 1, 1, 2, 3], icon: 'fa-robot', desc: 'วิศวกรรมศาสตร์, เทคโนโลยีอุตสาหกรรม, วิทยาการคอมพิวเตอร์' },
+            { id: 'sci_health', name: 'กลุ่มวิทยาศาสตร์และสุขภาพ', vector: [3, 5, 1, 4, 1, 2], icon: 'fa-user-doctor', desc: 'แพทยศาสตร์, พยาบาลศาสตร์, เภสัชศาสตร์, วิทยาศาสตร์' },
+            { id: 'arts_design', name: 'กลุ่มศิลปกรรมและสถาปัตยกรรม', vector: [2, 1, 5, 2, 3, 1], icon: 'fa-palette', desc: 'สถาปัตยกรรมศาสตร์, ศิลปกรรมศาสตร์, นิเทศศาสตร์, วิจิตรศิลป์' },
+            { id: 'edu_human', name: 'กลุ่มครุศาสตร์และมนุษยศาสตร์', vector: [1, 2, 3, 5, 2, 2], icon: 'fa-chalkboard-user', desc: 'ครุศาสตร์/ศึกษาศาสตร์, มนุษยศาสตร์, ศิลปศาสตร์, สังคมสงเคราะห์' },
+            { id: 'bus_manage', name: 'กลุ่มบริหารและธุรกิจ', vector: [1, 2, 2, 3, 5, 4], icon: 'fa-briefcase', desc: 'บริหารธุรกิจ, เศรษฐศาสตร์, การตลาด, การจัดการโรงแรม' },
+            { id: 'law_admin', name: 'กลุ่มกฎหมายและรัฐศาสตร์', vector: [1, 3, 1, 4, 4, 3], icon: 'fa-scale-balanced', desc: 'นิติศาสตร์, รัฐศาสตร์, รัฐประศาสนศาสตร์' },
+            { id: 'agri_food', name: 'กลุ่มเกษตรและอาหาร', vector: [5, 4, 1, 2, 2, 2], icon: 'fa-wheat-awn', desc: 'เกษตรศาสตร์, อุตสาหกรรมเกษตร, เทคโนโลยีอาหาร' }
+        ];
+
+        // Updated University Directory (Northern Focus for Mae Hong Son context)
+        const UNIVERSITY_DIRECTORY = [
+            { name: "มหาวิทยาลัยเชียงใหม่ (CMU)", url: "https://www.cmu.ac.th", location: "เชียงใหม่", highlights: "วิทยาศาสตร์สุขภาพ, วิศวกรรมศาสตร์, มนุษยศาสตร์", icon: "fa-building-columns" },
+            { name: "มหาวิทยาลัยแม่ฟ้าหลวง (MFU)", url: "https://www.mfu.ac.th", location: "เชียงราย", highlights: "ภาษาต่างประเทศ, ธุรกิจการบิน, วิทยาศาสตร์เครื่องสำอาง", icon: "fa-plane" },
+            { name: "มหาวิทยาลัยแม่โจ้ (MJU)", url: "https://www.mju.ac.th", location: "เชียงใหม่", highlights: "เกษตรศาสตร์, เทคโนโลยีอาหาร, ธุรกิจการเกษตร", icon: "fa-leaf" },
+            { name: "มหาวิทยาลัยราชภัฏเชียงใหม่ วิทยาเขตแม่ฮ่องสอน", url: "https://www.mhs.cmru.ac.th", location: "แม่ฮ่องสอน", highlights: "ครุศาสตร์, การท่องเที่ยว, รัฐประศาสนศาสตร์", icon: "fa-map-pin" },
+            { name: "มหาวิทยาลัยนเรศวร (NU)", url: "https://www.nu.ac.th", location: "พิษณุโลก", highlights: "แพทยศาสตร์, เภสัชศาสตร์, สถาปัตยกรรมศาสตร์", icon: "fa-microscope" },
+            { name: "มหาวิทยาลัยพะเยา (UP)", url: "https://www.up.ac.th", location: "พะเยา", highlights: "นิติศาสตร์, รัฐศาสตร์, วิศวกรรมศาสตร์", icon: "fa-scale-unbalanced" },
+            { name: "มทร.ล้านนา (RMUTL)", url: "https://www.rmutl.ac.th", location: "เชียงใหม่/ภาคเหนือ", highlights: "วิศวกรรมปฏิบัติการ, บริหารธุรกิจ, ศิลปกรรม", icon: "fa-gears" }
+        ];
+
+        // ==========================================
+        // MATH & LOGIC MODULE (Constraint 1)
+        // ==========================================
+
+        const mathUtils = {
+            // Calculate Vector Magnitude
+            magnitude: (vec) => Math.sqrt(vec.reduce((sum, val) => sum + (val * val), 0)),
+            
+            // Calculate Dot Product
+            dotProduct: (vecA, vecB) => vecA.reduce((sum, val, i) => sum + (val * vecB[i]), 0),
+            
+            // Calculate Cosine Similarity
+            cosineSimilarity: (vecA, vecB) => {
+                const magA = mathUtils.magnitude(vecA);
+                const magB = mathUtils.magnitude(vecB);
+                if (magA === 0 || magB === 0) return 0;
+                return mathUtils.dotProduct(vecA, vecB) / (magA * magB);
+            },
+            
+            // Calculate Standard Deviation (Population)
+            calculateSD: (arr) => {
+                const n = arr.length;
+                if(n === 0) return 0;
+                const mean = arr.reduce((a, b) => a + b) / n;
+                const variance = arr.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / n;
+                return Math.sqrt(variance);
+            }
+        };
+
+        // ==========================================
+        // APPLICATION LOGIC
+        // ==========================================
+
+        const app = {
+            state: {
+                answers: {},
+                userVector: [0, 0, 0, 0, 0, 0] // R, I, A, S, E, C
+            },
+            
+            chartInstance: null,
+
+            init: () => {
+                app.runDiagnostics();
+                app.renderQuestions();
+                app.renderUniversityDirectory();
+            },
+
+            runDiagnostics: () => {
+                console.log("Starting System Diagnostics...");
+                let pass = true;
+                
+                // Test Math Modules
+                const testSD = mathUtils.calculateSD([1, 2, 3, 4, 5]);
+                if (Math.abs(testSD - 1.414) > 0.01) { console.error("SD Logic Failed"); pass = false; }
+                
+                const testCos = mathUtils.cosineSimilarity([1,0], [1,0]);
+                if (testCos !== 1) { console.error("Cosine Logic Failed"); pass = false; }
+
+                // Check directory
+                UNIVERSITY_DIRECTORY.forEach(uni => {
+                    if(!uni.name || !uni.url) { console.error("Directory Data Invalid:", uni); pass = false; }
+                });
+
+                if(pass) {
+                    console.log("%c✓ All built-in diagnostic test sweeps passed successfully. Core logic intact.", "color: #27AE60; font-weight: bold;");
+                }
+            },
+
+            startAssessment: () => {
+                document.getElementById('welcome-section').classList.add('hidden');
+                document.getElementById('assessment-section').classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            },
+
+            renderQuestions: () => {
+                const container = document.getElementById('questions-container');
+                container.innerHTML = '';
+
+                QUESTIONS.forEach((q, index) => {
+                    const html = `
+                        <div class="glass-panel p-6 rounded-xl animate-fade-in" style="animation-delay: ${index * 0.05}s">
+                            <h3 class="text-lg font-semibold mb-4 text-gray-800">
+                                <span class="bg-primary text-white w-8 h-8 inline-flex items-center justify-center rounded-full mr-2 text-sm">${index + 1}</span>
+                                ${q.text}
+                            </h3>
+                            <div class="grid grid-cols-5 gap-2 md:gap-4 max-w-3xl mx-auto">
+                                ${[1, 2, 3, 4, 5].map(score => `
+                                    <label class="radio-custom cursor-pointer text-center relative">
+                                        <input type="radio" name="${q.id}" value="${score}" class="absolute opacity-0 w-0 h-0" onchange="app.handleAnswer('${q.id}', ${score}, '${q.domain}')">
+                                        <div class="border-2 border-gray-200 rounded-lg py-3 px-1 md:px-4 hover:border-primary hover:bg-green-50 transition">
+                                            <span class="block text-sm md:text-lg font-bold">${score}</span>
+                                            <span class="block text-[10px] md:text-xs text-gray-500 mt-1 hidden md:block">
+                                                ${score === 1 ? 'ไม่ชอบเลย' : score === 5 ? 'ชอบมากที่สุด' : ''}
+                                            </span>
+                                        </div>
+                                    </label>
+                                `).join('')}
+                            </div>
+                            <div class="flex justify-between text-xs text-gray-400 mt-2 md:hidden px-2">
+                                <span>ไม่ชอบเลย</span>
+                                <span>ชอบมากที่สุด</span>
+                            </div>
+                        </div>
+                    `;
+                    container.insertAdjacentHTML('beforeend', html);
+                });
+            },
+
+            handleAnswer: (qId, score, domain) => {
+                app.state.answers[qId] = { score, domain };
+                app.updateProgress();
+            },
+
+            updateProgress: () => {
+                const answered = Object.keys(app.state.answers).length;
+                const total = QUESTIONS.length;
+                const percent = (answered / total) * 100;
+                
+                document.getElementById('progress-bar').style.width = `${percent}%`;
+                document.getElementById('progress-text').innerText = `ความคืบหน้า: ${Math.round(percent)}%`;
+                document.getElementById('question-counter').innerText = `ข้อ ${answered} / ${total}`;
+
+                if (answered === total) {
+                    document.getElementById('submit-btn').classList.remove('hidden');
+                }
+            },
+
+            calculateResults: () => {
+                // Ensure all answered
+                if (Object.keys(app.state.answers).length < QUESTIONS.length) {
+                    alert("กรุณาตอบคำถามให้ครบทุกข้อเพื่อผลลัพธ์ที่แม่นยำครับ");
+                    return;
+                }
+
+                // Show Loading
+                document.getElementById('assessment-section').classList.add('hidden');
+                document.getElementById('loading-section').classList.remove('hidden');
+                document.getElementById('loading-section').classList.add('flex');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+
+                setTimeout(() => {
+                    app.processMathLogic();
+                    app.renderResults();
+                    
+                    // Hide loading, show results
+                    document.getElementById('loading-section').classList.add('hidden');
+                    document.getElementById('loading-section').classList.remove('flex');
+                    document.getElementById('results-section').classList.remove('hidden');
+                }, 1500);
+            },
+
+            processMathLogic: () => {
+                // 1. Calculate Raw Scores per Domain
+                const rawScores = { R:0, I:0, A:0, S:0, E:0, C:0 };
+                Object.values(app.state.answers).forEach(ans => {
+                    rawScores[ans.domain] += ans.score;
+                });
+
+                // Normalize to vector (0-10 or just use raw sum)
+                // Max possible per domain is 4 questions * 5 = 20. Let's scale to 5 for compatibility with UPPER_CLUSTERS.
+                const scaleFactor = 5 / 20; 
+                app.state.userVector = [
+                    rawScores.R * scaleFactor,
+                    rawScores.I * scaleFactor,
+                    rawScores.A * scaleFactor,
+                    rawScores.S * scaleFactor,
+                    rawScores.E * scaleFactor,
+                    rawScores.C * scaleFactor
+                ];
+
+            },
+
+            renderResults: () => {
+                const vec = app.state.userVector;
+                
+                // --- SD Calculation & Interpretation ---
+                const sd = mathUtils.calculateSD(vec);
+                document.getElementById('res-sd-value').innerText = sd.toFixed(2);
+                
+                let sdText = "";
+                if (sd > 1.2) {
+                    sdText = "ความสนใจของคุณมีลักษณะเด่นชัดมาก (Highly Differentiated) มีเป้าหมายที่ชัดเจน ตัดสินใจเลือกคณะได้ง่าย";
+                } else if (sd > 0.8) {
+                    sdText = "ความสนใจของคุณมีความชัดเจนระดับปานกลาง (Differentiated) สามารถโฟกัสกลุ่มคณะได้ดี";
+                } else {
+                    sdText = "ความสนใจของคุณค่อนข้างกระจัดกระจาย (Undifferentiated) แนะนำให้ลองศึกษาข้อมูลแต่ละคณะเพิ่มเติม หรือคุณเป็นคนที่มีทักษะรอบด้าน (Generalist)";
+                }
+                document.getElementById('res-sd-interpretation').innerText = sdText;
+
+                // --- Dominant Trait & Holland Code ---
+                // Map vector to object for sorting
+                const scoresObj = [
+                    { domain: 'R', score: vec[0] }, { domain: 'I', score: vec[1] },
+                    { domain: 'A', score: vec[2] }, { domain: 'S', score: vec[3] },
+                    { domain: 'E', score: vec[4] }, { domain: 'C', score: vec[5] }
+                ];
+                scoresObj.sort((a, b) => b.score - a.score);
+                
+                const top3 = scoresObj.slice(0, 3);
+                const hollandCode = top3.map(i => i.domain).join('');
+                document.getElementById('res-holland').innerText = hollandCode;
+                document.getElementById('res-dominant').innerText = `${DOMAIN_NAMES[top3[0].domain]} (${(top3[0].score/5*100).toFixed(0)}%)`;
+
+                // --- Radar Chart ---
+                app.drawRadarChart(vec);
+
+                // --- Cosine Similarity for Faculty Matching ---
+                const recommendations = UPPER_CLUSTERS.map(cluster => {
+                    const similarity = mathUtils.cosineSimilarity(vec, cluster.vector);
+                    return { ...cluster, matchScore: similarity * 100 };
+                }).sort((a, b) => b.matchScore - a.matchScore).slice(0, 3); // Get Top 3
+
+                const recContainer = document.getElementById('faculty-recommendations');
+                recContainer.innerHTML = '';
+                recommendations.forEach((rec, idx) => {
+                    const isTop = idx === 0;
+                    const html = `
+                        <div class="bg-white rounded-xl shadow-md border ${isTop ? 'border-secondary ring-2 ring-secondary ring-opacity-50' : 'border-gray-100'} p-6 relative overflow-hidden transition transform hover:-translate-y-1 hover:shadow-lg">
+                            ${isTop ? '<div class="absolute top-0 right-0 bg-secondary text-primary-dark text-xs font-bold px-3 py-1 rounded-bl-lg">Top Match</div>' : ''}
+                            <div class="w-12 h-12 bg-primary-light rounded-full flex items-center justify-center text-white mb-4 shadow-inner">
+                                <i class="fa-solid ${rec.icon} text-xl"></i>
+                            </div>
+                            <h4 class="font-bold text-lg text-gray-800 mb-1">${rec.name}</h4>
+                            <p class="text-xs text-gray-500 mb-3 line-clamp-2">${rec.desc}</p>
+                            <div class="mt-auto">
+                                <div class="flex justify-between items-center mb-1">
+                                    <span class="text-xs font-semibold text-gray-600">ความสอดคล้อง</span>
+                                    <span class="text-sm font-bold ${isTop ? 'text-green-600' : 'text-primary'}">${rec.matchScore.toFixed(1)}%</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-1.5">
+                                    <div class="bg-${isTop ? 'green-500' : 'primary'} h-1.5 rounded-full" style="width: ${rec.matchScore}%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    recContainer.insertAdjacentHTML('beforeend', html);
+                });
+            },
+
+            drawRadarChart: (dataVector) => {
+                const ctx = document.getElementById('profileRadarChart').getContext('2d');
+                
+                if(app.chartInstance) {
+                    app.chartInstance.destroy();
+                }
+
+                // Scale data up to 100 for display (max raw is 5)
+                const displayData = dataVector.map(v => (v / 5) * 100);
+
+                app.chartInstance = new Chart(ctx, {
+                    type: 'radar',
+                    data: {
+                        labels: ['Realistic (R)', 'Investigative (I)', 'Artistic (A)', 'Social (S)', 'Enterprising (E)', 'Conventional (C)'],
+                        datasets: [{
+                            label: 'ความสนใจของคุณ (%)',
+                            data: displayData,
+                            backgroundColor: 'rgba(255, 184, 28, 0.2)', // Secondary with opacity
+                            borderColor: '#1b4d3e', // Primary
+                            pointBackgroundColor: '#ffb81c', // Secondary
+                            pointBorderColor: '#fff',
+                            pointHoverBackgroundColor: '#fff',
+                            pointHoverBorderColor: '#1b4d3e',
+                            borderWidth: 2,
+                            pointRadius: 4
+                        }]
+                    },
+                    options: {
+                        scales: {
+                            r: {
+                                angleLines: { color: 'rgba(0, 0, 0, 0.1)' },
+                                grid: { color: 'rgba(0, 0, 0, 0.05)' },
+                                pointLabels: {
+                                    font: { family: "'Prompt', sans-serif", size: 12, weight: '500' },
+                                    color: '#4a5568'
+                                },
+                                suggestedMin: 0,
+                                suggestedMax: 100,
+                                ticks: { display: false }
+                            }
+                        },
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        return context.raw.toFixed(1) + '%';
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            },
+
+            renderUniversityDirectory: () => {
+                const tbody = document.getElementById('university-directory');
+                tbody.innerHTML = '';
+                
+                UNIVERSITY_DIRECTORY.forEach((uni) => {
+                    const tr = document.createElement('tr');
+                    tr.className = "hover:bg-gray-50 transition-colors duration-150";
+                    tr.innerHTML = `
+                        <td class="py-4 px-4 border-b border-gray-100">
+                            <div class="flex items-center">
+                                <i class="fa-solid ${uni.icon} text-gray-400 mr-3 w-5 text-center"></i>
+                                <span class="font-semibold text-gray-800">${uni.name}</span>
+                            </div>
+                        </td>
+                        <td class="py-4 px-4 border-b border-gray-100 text-sm text-gray-600">${uni.location}</td>
+                        <td class="py-4 px-4 border-b border-gray-100 text-sm text-gray-600">${uni.highlights}</td>
+                        <td class="py-4 px-4 border-b border-gray-100 text-center">
+                            <a href="${uni.url}" target="_blank" rel="noopener noreferrer" class="inline-block bg-primary-light hover:bg-primary text-white text-xs font-bold py-1.5 px-3 rounded shadow-sm transition">
+                                <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i> เข้าชมเว็บไซต์
+                            </a>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+        };
+
+        // Initialize on load
+        window.addEventListener("DOMContentLoaded", () => {
+            app.init();
+        });
+
+    </script>
+</body>
+</html>
